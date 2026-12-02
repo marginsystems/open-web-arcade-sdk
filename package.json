@@ -1,0 +1,43 @@
+{
+  "name": "@openwebarcade/sdk",
+  "version": "1.0.0",
+  "description": "Zero-dependency Score & Leaderboard SDK for HTML5, WebGL, and Three.js browser games hosted on Open Web Arcade.",
+  "type": "module",
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "node --test test/sdk.test.mjs",
+    "typecheck": "tsc --noEmit"
+  },
+  "keywords": [
+    "open-web-arcade",
+    "browser-games",
+    "leaderboard",
+    "webgl",
+    "threejs",
+    "html5-games",
+    "game-sdk"
+  ],
+  "homepage": "https://openwebarcade.com/sdk",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/marginsystems/open-web-arcade-sdk.git"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "typescript": "^5.8.0"
+  }
+}
