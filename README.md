@@ -2,6 +2,8 @@
 
 Zero-dependency TypeScript & JavaScript SDK for adding **global leaderboards, verified player accounts, and guest score claiming** to any HTML5, WebGL, or Three.js game hosted on [Open Web Arcade](https://openwebarcade.com).
 
+If the SDK is useful to you, please [star the repository](https://github.com/marginsystems/open-web-arcade-sdk): it helps other developers find it.
+
 ## Zero-Dependency One-Liner (No Install Required)
 
 Every hosted game running on `play.openwebarcade.com` automatically receives a frozen `window.OWA` runtime object inside its sandbox:
