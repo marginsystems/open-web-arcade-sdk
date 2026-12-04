@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { createScoreTracker, getSdkVersion, isHostedOnOpenWebArcade, ready, reportEvent, reportScore } from "../dist/index.js";
+import { createScoreTracker, getSdkVersion, isHostedOnOpenWebArcade, ready, realtimeSession, reportEvent, reportScore } from "../dist/index.js";
 
 test("safely no-ops when window.OWA is absent", () => {
   delete globalThis.OWA;
@@ -74,5 +74,33 @@ test("createScoreTracker deduplicates non-improving pts and ms scores", () => {
     { value: 41200, unit: "ms" },
   ]);
 
+  delete globalThis.OWA;
+});
+
+test("realtimeSession() returns the runtime's session, or null without server mode", async () => {
+  delete globalThis.OWA;
+  assert.equal(await realtimeSession(), null);
+
+  globalThis.OWA = Object.freeze({ version: "1.1.0", score() { return true; }, event() { return true; }, ready() {} });
+  assert.equal(await realtimeSession(), null);
+
+  const session = { server: "wss://rt.openwebarcade.com/v1/rainline", ticket: "owa1.a.b", expiresAt: 1764800300000 };
+  globalThis.OWA = Object.freeze({
+    version: "1.2.0",
+    realtime: Object.freeze({ session: async () => session }),
+    score() { return true; },
+    event() { return true; },
+    ready() {},
+  });
+  assert.deepEqual(await realtimeSession(), session);
+
+  globalThis.OWA = Object.freeze({
+    version: "1.2.0",
+    realtime: Object.freeze({ session: async () => { throw new Error("boom"); } }),
+    score() { return true; },
+    event() { return true; },
+    ready() {},
+  });
+  assert.equal(await realtimeSession(), null);
   delete globalThis.OWA;
 });

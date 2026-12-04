@@ -43,6 +43,22 @@ driftScore.submit(totalDriftPoints);
 reportEvent("lap_complete", { seconds: 42.81 });
 ```
 
+## Server Mode (Realtime Multiplayer)
+
+A game that brings its own WebSocket server can ask Open Web Arcade for a signed player ticket. Server mode is turned on per game by Open Web Arcade, which also allows the sandboxed game to connect to that one server.
+
+```ts
+import { realtimeSession } from "@openwebarcade/sdk";
+
+const session = await realtimeSession();
+if (session) {
+  const socket = new WebSocket(session.server);
+  socket.onopen = () => socket.send(JSON.stringify({ t: "hello", v: 1, ticket: session.ticket, world: "main", profile: {} }));
+}
+```
+
+`realtimeSession()` resolves `{ server, ticket, expiresAt }`, with `expiresAt` in milliseconds, or `null` outside Open Web Arcade, when server mode is off, when the request fails, or after 8 seconds without an answer. The raw `window.OWA?.realtime?.session()` call is not equivalent: outside Open Web Arcade it yields `undefined` instead of `null`, it has no 8-second bound, and it rejects if the host's `session()` throws. Prefer `realtimeSession()`. A ticket lives 5 minutes: ask for a new one for each connection. Your server verifies it with the public key at `https://openwebarcade.com/.well-known/owa-realtime-keys.json`.
+
 ## Units & Ranking
 
 | Unit | Meaning | Ranking | Display Format |

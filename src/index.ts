@@ -5,8 +5,19 @@ export interface ScoreOptions {
   unit?: ScoreUnit;
 }
 
+export interface RealtimeSession {
+  server: string;
+  ticket: string;
+  expiresAt: number;
+}
+
+export interface OwaRealtime {
+  session(): Promise<RealtimeSession | null>;
+}
+
 export interface OwaRuntime {
   readonly version: string;
+  readonly realtime?: OwaRealtime;
   score(value: number, options?: ScoreOptions): boolean;
   event(name: string, data?: Record<string, string | number | boolean>): boolean;
   ready(): void;
@@ -59,6 +70,24 @@ export function reportEvent(name: string, data?: Record<string, string | number 
   const rt = getRuntime();
   if (!rt || typeof rt.event !== "function") return false;
   return rt.event(clean, data);
+}
+
+const SESSION_TIMEOUT_MS = 8_000;
+
+export async function realtimeSession(): Promise<RealtimeSession | null> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    const realtime = getRuntime()?.realtime;
+    if (!realtime || typeof realtime.session !== "function") return null;
+    const timeout = new Promise<null>((resolve) => {
+      timer = setTimeout(() => resolve(null), SESSION_TIMEOUT_MS);
+    });
+    return await Promise.race([realtime.session(), timeout]);
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 /**
